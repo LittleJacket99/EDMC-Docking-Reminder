@@ -1,0 +1,5 @@
+{"timestamp": "2026-05-28T20:26:40+00:00", "event": "SupercruiseDestinationDrop", "Type": "$EXT_PANEL_ColonisationShip; Sample", "MarketID": 101}
+{"timestamp": "2026-05-28T20:26:43+00:00", "event": "SupercruiseExit", "BodyType": "Planet", "Body": "Body A", "SystemAddress": 123, "BodyID": 4}
+{"timestamp": "2026-05-28T20:27:12+00:00", "event": "DockingRequested", "MarketID": 101, "StationName": "$EXT_PANEL_ColonisationShip; Sample", "StationType": "SurfaceStation"}
+{"timestamp": "2026-05-28T20:27:13+00:00", "event": "DockingGranted", "MarketID": 101, "StationName": "$EXT_PANEL_ColonisationShip; Sample", "StationType": "SurfaceStation", "LandingPad": 4}
+{"timestamp": "2026-05-28T20:27:52+00:00", "event": "Docked", "MarketID": 101, "StationName": "$EXT_PANEL_ColonisationShip; Sample", "StationType": "SurfaceStation", "StationServices": ["dock", "commodities"]}

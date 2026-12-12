@@ -1,0 +1,5 @@
+{"timestamp": "2026-05-28T20:26:40+00:00", "event": "SupercruiseDestinationDrop", "Type": "Station A", "MarketID": 101}
+{"timestamp": "2026-05-28T20:26:43+00:00", "event": "SupercruiseExit", "BodyType": "Station", "Body": "Station A", "SystemAddress": 123, "BodyID": 4}
+{"timestamp": "2026-05-28T20:27:12+00:00", "event": "DockingRequested", "MarketID": 101, "StationName": "Station A", "StationType": "Coriolis"}
+{"timestamp": "2026-05-28T20:27:13+00:00", "event": "DockingGranted", "MarketID": 101, "StationName": "Station A", "StationType": "Coriolis", "LandingPad": 4}
+{"timestamp": "2026-05-28T20:27:52+00:00", "event": "Docked", "MarketID": 101, "StationName": "Station A", "StationType": "Coriolis", "StationServices": ["dock"]}

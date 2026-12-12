@@ -1,0 +1,7 @@
+{"event": "ApproachSettlement", "offset_s": 0, "MarketID": 101, "BodyID": 4, "SystemAddress": 123, "Name": "Port A"}
+{"event": "SupercruiseExit", "BodyType": "Planet", "Taxi": false, "Multicrew": false, "offset_s": 5, "BodyID": 4, "SystemAddress": 123, "Body": "Body A"}
+{"Flags": 18874376, "Flags2": 4096, "event": "Status", "offset_s": 7}
+{"Flags": 18874376, "Flags2": 4096, "event": "Status", "offset_s": 16}
+{"Flags": 18874376, "Flags2": 4096, "event": "Status", "offset_s": 18}
+{"Flags": 19136520, "Flags2": 4096, "event": "Status", "offset_s": 19}
+{"Flags": 19136520, "Flags2": 0, "event": "Status", "offset_s": 21}

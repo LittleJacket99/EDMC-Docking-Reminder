@@ -1,0 +1,8 @@
+{"event": "Music", "MusicTrack": "MainMenu", "offset_s": 0}
+{"event": "LoadGame", "offset_s": 13}
+{"event": "ApproachSettlement", "offset_s": 15, "MarketID": 101, "BodyID": 4, "SystemAddress": 123, "Name": "Port A"}
+{"event": "Location", "BodyType": "Planet", "Taxi": false, "Multicrew": false, "Docked": false, "offset_s": 20, "BodyID": 4, "SystemAddress": 123, "Body": "Body A"}
+{"Flags": 153092096, "Flags2": 0, "event": "Status", "offset_s": 21}
+{"Flags": 153092096, "Flags2": 0, "event": "Status", "offset_s": 27}
+{"event": "DockingDenied", "StationType": "PlanetaryConstructionDepot", "Reason": "Distance", "offset_s": 30, "MarketID": 101, "StationName": "Port A"}
+{"Flags": 153092096, "Flags2": 0, "event": "Status", "offset_s": 31}

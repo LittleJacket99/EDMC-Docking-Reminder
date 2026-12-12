@@ -1,0 +1,7 @@
+{"event": "Undocked", "StationType": "Coriolis", "Taxi": false, "Multicrew": false, "offset_s": 0, "MarketID": 101, "StationName": "Port A"}
+{"Flags": 16842764, "Flags2": 0, "event": "Status", "offset_s": 0}
+{"Flags": 16842760, "Flags2": 0, "event": "Status", "offset_s": 3}
+{"Flags": 16777224, "Flags2": 0, "event": "Status", "offset_s": 16}
+{"Flags": 16777224, "Flags2": 0, "event": "Status", "offset_s": 27}
+{"event": "DockingDenied", "StationType": "Coriolis", "Reason": "Distance", "offset_s": 30, "MarketID": 101, "StationName": "Port A"}
+{"Flags": 16777224, "Flags2": 0, "event": "Status", "offset_s": 30}
