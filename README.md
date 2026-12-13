@@ -31,6 +31,7 @@ It can:
 In **File → Settings → ED Docking Reminder** you can:
 
 - Enable or disable the reminder.
+- Enable or disable the docking granted overlay.
 - Customize the colors of each docking state.
 - Choose between Small and Standard sizes.
 - Preview the overlays.

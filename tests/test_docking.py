@@ -266,7 +266,7 @@ class IntegrationTests(unittest.TestCase):
         ):
             load.plugin_start3(".")
             frame = load.plugin_prefs(self.clock, None, False)
-            change = widgets.Checkbutton.call_args.kwargs["command"]
+            change = widgets.Checkbutton.call_args_list[0].kwargs["command"]
             hide = next(c.kwargs["command"] for c in widgets.Button.call_args_list
                         if c.kwargs["text"] == "Hide overlay")
             close = frame.bind.call_args.args[1]
@@ -284,6 +284,64 @@ class IntegrationTests(unittest.TestCase):
             load.prefs_changed(None, False)
             config.set.assert_called_once_with(load.ENABLE_KEY, False)
             self.assertEqual(self.overlay.visible(), {})
+
+    def test_granted_setting_apply_cancel_and_restart(self):
+        config = Mock()
+        stored = {}
+        config.get.side_effect = lambda key, default=None: stored.get(key, default)
+        config.set.side_effect = stored.__setitem__
+        widgets = Mock()
+        enabled_var, granted_var = Mock(), Mock()
+        with (
+            patch.dict("sys.modules", {"config": SimpleNamespace(config=config), "myNotebook": widgets}),
+            patch("load.Canvas"), patch("load.StringVar"),
+            patch("load.BooleanVar", side_effect=[enabled_var, granted_var]),
+            patch("load._saved_show_granted", True),
+            patch("load._saved_enabled", True), patch("load._pending_enabled", True),
+        ):
+            load.plugin_start3(".")
+            self.assertTrue(self.runtime.show_granted)
+            self.journal("DockingRequested", 1, MarketID=101)
+            self.journal("DockingGranted", 2, MarketID=101, LandingPad=17)
+            frame = load.plugin_prefs(self.clock, None, False)
+            calls = widgets.Checkbutton.call_args_list
+            self.assertEqual([c.kwargs["text"] for c in calls],
+                             ["Enable docking reminder", "Show docking granted overlay"])
+            change = calls[1].kwargs["command"]
+            rollback = frame.bind.call_args.args[1]
+            granted_var.get.return_value = False
+            change()
+            self.assertEqual(self.overlay.visible(), {})
+            self.assertEqual((self.runtime.machine.phase, self.runtime.machine.pad), (Phase.GRANTED, 17))
+            self.assertFalse(self.clock.callbacks)
+            rollback(Mock(widget=frame))
+            self.assertEqual(self.overlay.visible()[load.MESSAGE_ID]["text"], "LANDING PAD 17")
+            config.set.assert_not_called()
+            change()
+            load.prefs_changed(None, False)
+            config.set.assert_called_once_with(load.SHOW_GRANTED_KEY, False)
+            rollback(Mock(widget=frame))
+            self.assertEqual(self.overlay.visible(), {})
+            granted_var.get.return_value = True
+            change()
+            self.assertEqual(self.overlay.visible()[load.MESSAGE_ID]["text"], "LANDING PAD 17")
+            self.assertEqual(len(self.clock.callbacks), 1)
+            load.plugin_stop()
+            load.plugin_start3(".")
+            self.assertFalse(self.runtime.show_granted)
+
+    def test_disabled_grant_preserves_manual_preview_and_denied(self):
+        self.runtime.set_show_granted(False)
+        self.journal("DockingRequested", 0, MarketID=101)
+        self.journal("DockingGranted", 1, MarketID=101, LandingPad=6)
+        self.assertEqual(self.overlay.visible(), {})
+        self.assertFalse(self.runtime.owns_overlay)
+        load._preview.show(load.STATES[1], self.clock)
+        self.assertEqual(self.overlay.visible()[load.MESSAGE_ID]["text"], "LANDING PAD 24")
+        self.journal("DockingDenied", 2, MarketID=101, Reason="Distance")
+        self.assertEqual(self.overlay.visible()[load.MESSAGE_ID]["text"], "RETRY REQUEST")
+        self.journal("Docked", 3, MarketID=101)
+        self.assertEqual(self.overlay.visible(), {})
 
     def test_size_switch_during_grant_and_preference_lifecycle(self):
         config = Mock()

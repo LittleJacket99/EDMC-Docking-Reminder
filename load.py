@@ -13,7 +13,7 @@ else:
     from docking import DockingState, Phase, event_time
 
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 PLUGIN_NAME = "ED Docking Reminder"
 GROUP_NAME = PLUGIN_NAME
@@ -29,6 +29,7 @@ MESSAGE_ID = ID_PREFIX + "message"
 PAYLOAD_IDS = (*FRAME_IDS, TITLE_ID, MESSAGE_ID)
 
 ENABLE_KEY = "edmc_docking_reminder_enabled"
+SHOW_GRANTED_KEY = "edmc_docking_reminder_show_granted"
 SIZE_KEY = "edmc_docking_reminder_overlay_size"
 LEGACY_COLOUR_KEY = "edmc_docking_reminder_overlay_colour"
 TTL_SECONDS = 6
@@ -238,6 +239,7 @@ class AutomaticReminder:
         self.root = None
         self.timer = None
         self.enabled = True
+        self.show_granted = True
         self.live_since = int(time())
         self.display = None
 
@@ -260,9 +262,15 @@ class AutomaticReminder:
         self.stop()
         self.enabled = enabled
 
+    def set_show_granted(self, enabled):
+        if self.show_granted != enabled:
+            self.show_granted = enabled
+            self._sync()
+
     @property
     def owns_overlay(self):
-        return self.enabled and self.machine.phase != Phase.IDLE
+        return (self.enabled and self.machine.phase != Phase.IDLE
+                and (self.machine.phase != Phase.GRANTED or self.show_granted))
 
     def journal(self, entry, system):
         stamp = event_time(entry)
@@ -290,11 +298,12 @@ class AutomaticReminder:
         if deadline is not None:
             self.timer = self.root.after(max(1, ceil((deadline - now) * 1000)), self._on_deadline)
         phase = self.machine.phase
-        display = None if phase == Phase.IDLE else (phase, self.machine.pad, self.machine.visible)
+        visible = self.machine.visible and (phase != Phase.GRANTED or self.show_granted)
+        display = None if phase == Phase.IDLE else (phase, self.machine.pad, visible)
         if display == self.display:
             return
         self.display = display
-        if display is None or not self.machine.visible:
+        if display is None or not visible:
             _preview.hide()
             return
         state = OPERATIONAL_DISPLAY[phase]
@@ -304,6 +313,7 @@ class AutomaticReminder:
 
 _automatic = AutomaticReminder()
 _saved_enabled = _pending_enabled = True
+_saved_show_granted = True
 
 
 def plugin_app(parent):
@@ -331,10 +341,12 @@ def _normalise_colour(value):
 def plugin_start3(plugin_dir):
     from config import config
 
-    global _saved_enabled, _pending_enabled, _saved_size
+    global _saved_enabled, _pending_enabled, _saved_size, _saved_show_granted
     _automatic.stop()
     _saved_enabled = _pending_enabled = config.get(ENABLE_KEY, default=True) is not False
     _automatic.set_enabled(_saved_enabled)
+    _saved_show_granted = config.get(SHOW_GRANTED_KEY, default=True) is not False
+    _automatic.set_show_granted(_saved_show_granted)
     legacy = _normalise_colour(config.get(LEGACY_COLOUR_KEY, default=None))
     for state, (key, default) in STATE_COLOURS.items():
         value = config.get(key, default=None)
@@ -351,7 +363,10 @@ def plugin_start3(plugin_dir):
 def prefs_changed(cmdr, is_beta):
     from config import config
 
-    global _saved_enabled, _saved_size
+    global _saved_enabled, _saved_size, _saved_show_granted
+    if _automatic.show_granted != _saved_show_granted:
+        config.set(SHOW_GRANTED_KEY, _automatic.show_granted)
+        _saved_show_granted = _automatic.show_granted
     if _preview.size != _saved_size:
         config.set(SIZE_KEY, _preview.size)
         _saved_size = _preview.size
@@ -394,6 +409,7 @@ def plugin_prefs(parent, cmdr, is_beta):
         global _pending_enabled
         if event.widget is frame:
             _pending_enabled = _saved_enabled
+            _automatic.set_show_granted(_saved_show_granted)
             _preview.set_size(_saved_size)
             _preview.set_colours(_saved_colours)
 
@@ -405,6 +421,17 @@ def plugin_prefs(parent, cmdr, is_beta):
 
     Checkbutton(frame, text="Enable docking reminder", variable=enabled, command=change_enabled).grid(
         row=0, column=0, columnspan=4, sticky="w", padx=8, pady=4,
+    )
+
+    show_granted = BooleanVar(master=frame, value=_saved_show_granted)
+
+    def change_show_granted():
+        _automatic.set_show_granted(show_granted.get())
+        status.set(_preview.status)
+
+    Checkbutton(frame, text="Show docking granted overlay", variable=show_granted,
+                command=change_show_granted).grid(
+        row=1, column=0, columnspan=4, sticky="w", padx=8, pady=4,
     )
 
     def colour_row(row, state):
@@ -438,14 +465,14 @@ def plugin_prefs(parent, cmdr, is_beta):
         _preview.set_size(size)
         status.set(_preview.status)
 
-    Label(frame, text="Overlay size").grid(row=1, column=0, sticky="w", padx=8, pady=4)
+    Label(frame, text="Overlay size").grid(row=2, column=0, sticky="w", padx=8, pady=4)
     OptionMenu(frame, size_value, _preview.size, *OVERLAY_SIZES, command=change_size).grid(
-        row=1, column=1, columnspan=3, sticky="w", padx=4, pady=4,
+        row=2, column=1, columnspan=3, sticky="w", padx=4, pady=4,
     )
-    Label(frame, text="Overlay colours").grid(row=2, column=0, columnspan=4, sticky="w", padx=8, pady=4)
-    for row, state in enumerate(STATES, start=3):
+    Label(frame, text="Overlay colours").grid(row=3, column=0, columnspan=4, sticky="w", padx=8, pady=4)
+    for row, state in enumerate(STATES, start=4):
         colour_row(row, state)
-    preview_row = len(STATES) + 3
+    preview_row = len(STATES) + 4
     for index, state in enumerate(STATES):
         row, column = divmod(index, 2)
         Button(frame, text=state[0], command=lambda state=state: show(state)).grid(
